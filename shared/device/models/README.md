@@ -43,3 +43,22 @@ j2me.fandom (Canvas KeyCodes), tài liệu libretro và GitHub của J2ME Loader
 ```
 python3 tools/check_models.py
 ```
+
+## Chip và bộ nhớ (ghi chú Neko Yuki gửi ngày 29/11/2026)
+
+- **Quyết định chạy được hay không là heap Java**, không phải tên chip hay tổng RAM. Máy RAM 64 MB nhưng chỉ cấp
+  1 MB heap vẫn không chạy được game cần 2 MB.
+  - Mức tối thiểu để chạy Java cơ bản: RAM khoảng 4 MB (vd Nokia 1680 classic), ROM khoảng 6 MB, heap 2 MB cho game ổn định.
+  - Mức phổ biến: RAM 32-64 MB (Asha 305, C2-01, X2-01), ROM 55-128 MB.
+  - Máy cao cấp: RAM 128-256 MB (vd Samsung GT-S5610).
+  - Game đọc heap thật bằng `Runtime.getRuntime().totalMemory()` (NekoDevice đã làm), máy dưới 3 MB dùng bản Lite.
+- **Dòng chip thường gặp ở máy Java:**
+  - MediaTek và Spreadtrum / Unisoc: máy giá rẻ, nhất là máy Trung Quốc chạy MTK / MRE.
+  - Qualcomm: máy 3G / 4G.
+  - Lõi ARM9: nhiều máy có Jazelle tăng tốc Java bằng phần cứng.
+- **Lưu ý về các máy đời mới trong ghi chú:**
+  - Itel P38 và Alcatel 1SE là điện thoại Android, không phải máy Java.
+  - Máy KaiOS (vd Nokia 2720 Flip) không chạy J2ME chính thức (xem `models.csv`).
+  - Các máy này chơi bằng J2ME Loader hoặc bản APK.
+- **Android (nhất là Android 16) không bị các giới hạn này:** bản APK và J2ME Loader dùng mức đồ hoạ, hiệu năng và gói
+  tài nguyên cao nhất.

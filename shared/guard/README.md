@@ -110,6 +110,23 @@ Cần đổi thành khoá hẳn:
 3. Font: màn nhỏ dùng font BFont của game qua một lớp `NekoGuard.Text`; màn lớn truyền `null`.
 4. Mọi phím và chạm: thoát game.
 
+## Bắt buộc sau mỗi lần build: bản chính chủ không được tự khoá
+
+Danh sách ký phải được tạo từ đúng bộ file cuối cùng của từng bản: jar Lite, Full, HD, và APK Player, Dev.
+Nếu bước đóng gói thay file sau khi đã tạo danh sách, ví dụ APK thay ảnh bằng bản UHD, thì bản chính chủ cũng bị
+coi là "đã bị sửa đổi". Sau khi đóng gói, chạy:
+
+```
+python3 tools/verify_sig.py <file.apk hoặc file.jar>
+```
+
+Công cụ đọc cả hai kiểu danh sách: `nk_*.sig` (tên, tab, CRC32, nhiều mã cách nhau dấu phẩy) và `neko.sig`.
+Kết quả phải là "DAT" mới được phát hành.
+
+Đã thử ngày 26/11/2026:
+- APK DDLC v2.9 Lite: 2.636 file khớp, đạt.
+- Bản giả lập Player có 3 ảnh bị thay sau khi ký: báo đúng 3 file lệch.
+
 ## Kiểm thử
 
 ```

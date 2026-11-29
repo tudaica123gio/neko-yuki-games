@@ -6,7 +6,8 @@ Chuẩn cho APK của mọi game Neko Yuki. Trước khi phát hành, chạy:
 python3 tools/check_apk.py <file.apk>
 ```
 
-Kết quả phải là "CAI DUOC". Công cụ tìm các nguyên nhân gây lỗi "Đã xảy ra sự cố khi phân tích cú pháp gói" và
+Kết quả phải là "CAI DUOC". Sau đó chạy `python3 tools/verify_sig.py <file.apk>` (phải "DAT") để chắc bản
+chính chủ không tự hiện "game đã bị sửa đổi". Công cụ tìm các nguyên nhân gây lỗi "Đã xảy ra sự cố khi phân tích cú pháp gói" và
 "Chưa cài đặt ứng dụng". Nó chỉ kiểm tra cấu trúc, không kiểm tra chữ ký có hợp lệ về mặt mã hoá hay không.
 Muốn kiểm tra chữ ký thì dùng `apksigner verify`.
 
