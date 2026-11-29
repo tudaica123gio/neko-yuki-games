@@ -51,6 +51,16 @@ public final class NekoAssetsME {
         }
     }
 
+    /** Nguoi choi bam Huy trong luc tai (cancel = true). */
+    public static class CancelledException extends IOException {
+        public CancelledException(String message) {
+            super(message);
+        }
+    }
+
+    /** Dat true (tu luong giao dien) de dung luot tai dang chay; goi tai do dang bi xoa. Tu ve false khi bat dau luot moi. */
+    public volatile boolean cancel;
+
     private static final String KIND = "npk";
     private static final int MANIFEST_LIMIT = 256 * 1024;
 
@@ -211,6 +221,7 @@ public final class NekoAssetsME {
             byte[] buf = new byte[8192];
             int n;
             while ((n = in.read(buf)) != -1) {
+                if (cancel) break;
                 done += n;
                 if (done > size) break;   // dai hon manifest: chac chan sai
                 out.write(buf, 0, n);
@@ -219,6 +230,10 @@ public final class NekoAssetsME {
             }
             out.close();
             out = null;
+            if (cancel) {
+                part.delete();
+                throw new CancelledException("Da huy tai goi '" + pack + "'");
+            }
             if (done != size || !e[1].equals(sha.digestHex())) {
                 part.delete();
                 throw new TamperedException("Goi '" + pack + "' tai ve khong khop ma kiem tra, da huy.");

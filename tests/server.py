@@ -24,6 +24,15 @@ class H(http.server.BaseHTTPRequestHandler):
             data = open(full, "rb").read()
             if state["tamper"] and name != "manifest.txt":
                 b = bytearray(data); b[len(b) // 2] ^= 0x01; data = bytes(b)   # sua 1 bit
+            kbps = int(os.environ.get("THROTTLE_KBPS", "0"))
+            if kbps > 0 and name != "manifest.txt":
+                import time
+                self.send_response(200); self.send_header("Content-Length", str(len(data))); self.end_headers()
+                step = 8192
+                for i in range(0, len(data), step):
+                    self.wfile.write(data[i:i + step]); self.wfile.flush()
+                    time.sleep(step / 1024.0 / kbps)
+                return
             return self.ok(data)
         self.send_response(404); self.send_header("Content-Length", "0"); self.end_headers()
     def ok(self, data):

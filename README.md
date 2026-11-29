@@ -90,7 +90,8 @@ InputStream in = assets.open("chapter1", "img/title.png");
 
 ### J2ME
 
-Chép `Sha256.java` và `NekoAssetsME.java` trong `client/j2me/nekoyuki/assets/` vào project.
+Chép `Sha256.java` và `NekoAssetsME.java` trong `client/j2me/nekoyuki/assets/` vào project
+(thêm `NekoMeter.java`, `NekoDownloadScreen.java` nếu dùng màn tải tài nguyên).
 Cần MIDP 2.0 và JSR-75 (J2ME Loader có sẵn).
 
 ```java
@@ -119,6 +120,47 @@ Image img = Image.createImage(png, 0, png.length);
 | `verify(gói)` | Kiểm tra lại gói trên máy, trả về `false` nếu đã bị sửa |
 | `open(gói, file)` / `read(gói, file)` | Đọc một file trong gói |
 | `remove(gói)` | Xoá gói để giải phóng bộ nhớ |
+| `cancel = true` | Dừng lượt tải đang chạy (file tải dở bị xoá, báo `CancelledException`) |
+
+## Màn tải tài nguyên (bắt buộc khi game nặng)
+
+Game nào nặng thì **tách tài nguyên nặng thành gói tải theo từng phần**, bản cài chỉ giữ phần cốt lõi
+(menu, phần chơi đầu, credits, phòng khoá). Ngưỡng nên tách:
+
+- J2ME: file JAR trên khoảng 1 MB (nhiều máy Java giới hạn JAR và heap chỉ khoảng 2 MB).
+- Android: APK trên 100 MB (giới hạn APK của Google Play), hoặc tài nguyên chỉ dùng ở một phần chơi (ảnh HD, nhạc, video).
+
+Khi người chơi vào phần chưa có tài nguyên, game hiện màn `NekoDownloadScreen`:
+
+1. **Bảng thông báo**: tên phần chơi và dung lượng, yêu cầu Wi-Fi hoặc mạng di động (3G/4G/5G),
+   khuyên dùng Wi-Fi khi tải nhiều, "chỉ tải một lần". Nút **Tải ngay** / **Để sau**.
+2. **Đang tải**: thanh tiến trình **0% → 100%**, số MB đã tải / tổng, **tốc độ tải** (KB/s, MB/s),
+   thời gian còn lại, gói thứ mấy trên mấy. Nút **Huỷ** (xoá phần tải dở, quay lại bảng thông báo;
+   gói đã tải xong không phải tải lại).
+3. **Tải xong**: thanh đầy 100%, game vào phần chơi.
+4. **Lỗi**: mất mạng / máy chủ lỗi, hoặc gói tải về sai mã (bị sửa) thì báo rõ, nút **Thử lại** / **Để sau**.
+
+Chép `NekoMeter.java` và `NekoDownloadScreen.java` (thư mục `client/j2me/nekoyuki/assets/`) vào game,
+biên dịch với `-encoding UTF-8`. Dùng được cho J2ME và cho APK chạy lớp MIDP. Không dùng float.
+
+```java
+String[] packs = {"night1", "night1_music"};
+if (NekoDownloadScreen.needed(assets, packs))
+    scr = new NekoDownloadScreen(assets, packs, "Đêm 1", en);   // en = true: tiếng Anh
+
+// trong paint (gọi repaint() đều đặn khi đang tải):
+scr.paint(g, getWidth(), getHeight(), fontTieuDe, fontChu, System.currentTimeMillis()); // font null = font máy
+// phím / chạm:
+scr.key(getGameAction(keyCode));   scr.pointer(x, y);
+// sau mỗi khung:
+if (scr.state == NekoDownloadScreen.DONE)  vaoChoi();
+if (scr.state == NekoDownloadScreen.LATER) veMenu();
+```
+
+`fontTieuDe` / `fontChu` là `NekoDownloadScreen.Text` bọc font của game (font bitmap đủ dấu tiếng Việt,
+font to cho màn độ phân giải cao). Bản APK nên đặt `System.setProperty("nekoyuki.network", "wifi" | "mobile" | "none")`
+theo loại mạng đang dùng để bảng thông báo nhắc đúng (đang dùng dữ liệu di động, hoặc chưa bật mạng).
+Bản Android/PC thuần dùng `NekoMeter` (cùng file) để tính phần trăm, tốc độ, thời gian còn lại cho giao diện riêng.
 
 ## Chống sửa file
 
@@ -144,6 +186,7 @@ bash tests/run.sh          # tải tài nguyên
 bash tests/run_device.sh   # nhận diện máy + tự tối ưu
 python3 tools/check_models.py   # bảng model máy
 bash tests/run_guard.sh         # khoá chống sửa + phòng khoá
+bash tests/run_download_ui.sh   # màn tải: thông báo, 0-100%, tốc độ, huỷ, lỗi (có ảnh chụp)
 python3 tools/check_apk.py x.apk   # APK có cài được mọi máy không
 ```
 

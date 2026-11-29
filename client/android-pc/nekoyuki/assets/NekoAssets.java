@@ -51,6 +51,15 @@ public final class NekoAssets {
         public TamperedException(String message) { super(message); }
     }
 
+    /** Nguoi choi bam Huy trong luc tai (cancel = true). */
+    public static class CancelledException extends IOException {
+        private static final long serialVersionUID = 1L;
+        public CancelledException(String message) { super(message); }
+    }
+
+    /** Dat true (tu luong giao dien) de dung luot tai dang chay; goi tai do dang bi xoa. */
+    public volatile boolean cancel;
+
     private static final class Entry {
         final long size; final String sha256; final String file;
         Entry(long size, String sha256, String file) { this.size = size; this.sha256 = sha256; this.file = file; }
@@ -189,6 +198,7 @@ public final class NekoAssets {
                 byte[] buf = new byte[64 * 1024];
                 int n;
                 while ((n = in.read(buf)) != -1) {
+                    if (cancel) break;
                     done += n;
                     if (done > e.size) break;   // dai hon manifest: chac chan sai
                     out.write(buf, 0, n);
@@ -200,6 +210,10 @@ public final class NekoAssets {
             }
         } finally {
             in.close();
+        }
+        if (cancel) {
+            part.delete();
+            throw new CancelledException("Da huy tai goi '" + pack + "'");
         }
         if (done != e.size || !e.sha256.equals(hex(md.digest()))) {
             part.delete();
