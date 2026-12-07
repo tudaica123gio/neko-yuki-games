@@ -1,0 +1,40 @@
+name: Phat hanh ban choi
+
+# Chay khi tools/publish_build.py day file len nhanh "upload".
+# Ghep cac phan, kiem tra SHA-256, roi tao / cap nhat ban phat hanh (Releases).
+on:
+  push:
+    branches: [upload]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-build
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: upload
+
+      - name: Ghep file va kiem tra SHA-256
+        run: bash join_release.sh
+
+      - name: Tao ban phat hanh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MAIN: ${{ github.event.repository.default_branch }}
+        run: |
+          VER=$(head -1 release.txt | cut -d'|' -f1)
+          TITLE=$(head -1 release.txt | cut -d'|' -f2-)
+          TAG="v$VER"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber
+            gh release edit "$TAG" --title "$TITLE" --notes-file notes_full.md --latest
+          else
+            gh release create "$TAG" dist/* --title "$TITLE" --notes-file notes_full.md --latest --target "$MAIN"
+          fi

@@ -32,6 +32,13 @@ Phần nhận diện máy và chọn cấu hình nằm trong `shared/device/Neko
 Game bị sửa (xoá credits Neko Yuki, đổi dữ liệu hoặc tài nguyên) thì hiện phòng khoá "Just Neko Yuki" và không cho chơi.
 Mỗi tài nguyên của Neko Yuki mang dấu bản quyền. Chi tiết và cách gắn vào game: [shared/guard/README.md](shared/guard/README.md).
 
+## Phát hành bản chơi lên GitHub
+
+File nặng không gửi qua chat: dùng `tools/publish_build.py` để đẩy APK / JAR lên trang Phát hành (Releases) của kho game.
+File trên 95 MB tự được cắt thành phần, GitHub Actions ghép lại, kiểm SHA-256 và tạo bản phát hành với đường tải cố định
+`https://github.com/<chủ>/<kho>/releases/latest/download/<tên file>`. Mỗi game một kho Player công khai; mã nguồn và bản Dev
+để trong kho Dev riêng tư. Chi tiết trong đầu file `tools/publish_build.py`; mẫu workflow ở `shared/release/`.
+
 ## Mã hoá tài nguyên
 
 Tài nguyên trong JAR/APK được gộp thành một file mã hoá `res.nbx` (không còn `.wav`, `.png`, `.mp3` nằm trần
@@ -51,6 +58,7 @@ shared/credits/             ảnh đại diện và link dùng cho màn hình cr
 shared/device/              module nhận diện máy + tự tối ưu dùng chung (NekoDevice) + bảng model máy
 shared/guard/               khoá chống sửa + phòng khoá + ảnh Neko Yuki (NekoGuard)
 shared/crypt/               mã hoá tài nguyên: gói res.nbx (NekoBox, NekoCrypt)
+shared/release/             mẫu workflow phát hành + ghép file (dùng với tools/publish_build.py)
 shared/android/             chuẩn APK cài được mọi máy Android (kiểm bằng tools/check_apk.py)
 client/android-pc/          code tải tài nguyên cho Android và PC
 client/j2me/                code tải tài nguyên cho J2ME
@@ -194,6 +202,7 @@ python3 tools/check_models.py   # bảng model máy
 bash tests/run_guard.sh         # khoá chống sửa + phòng khoá
 bash tests/run_download_ui.sh   # màn tải: thông báo, 0-100%, tốc độ, huỷ, lỗi (có ảnh chụp)
 bash tests/run_crypt.sh         # mã hoá tài nguyên: giải mã, ẩn tên, phát hiện sửa
+bash tests/run_publish.sh       # phát hành: cắt file lớn, ghép lại, kiểm SHA-256
 python3 tools/check_apk.py x.apk   # APK có cài được mọi máy không
 ```
 
