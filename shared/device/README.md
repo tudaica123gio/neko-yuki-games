@@ -86,3 +86,10 @@ bash tests/run_device.sh
 
 Giả lập thuộc tính hệ thống của Nokia S40, Symbian, Sony Ericsson, J2ME Loader, APK, KEmulator, FreeJ2ME,
 rồi kiểm tra nhận diện và hồ sơ tối ưu (47 kiểm tra).
+
+## Gộp hai game vào một APK
+
+FNaF 1 và FNaF 2 cùng cài `NekoDevice` (gói mặc định), nên khi gộp vào một APK (màn chọn game) sẽ có hai bản
+`NekoDevice.class` / `NekoDevice$Profile.class`. Hai bản giống hệt nhau, nên `android/build_apk.py` phải **bỏ qua lớp trùng
+khi giống hệt** và chỉ báo lỗi khi hai bản khác nhau (lúc đó cài cùng một phiên bản NekoDevice cho cả hai game).
+Lỗi này đã gặp khi build lại FNaF 1 v4.7 + FNaF 2 v1.4 ngày 2026-12-13.
