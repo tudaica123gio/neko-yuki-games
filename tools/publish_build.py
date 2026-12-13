@@ -15,6 +15,8 @@ Cách chạy (trong thư mục kho game đã clone):
     python3 tools/publish_build.py --repo ../fnaf-java --version 4.8 --title "FNaF Java v4.8" \
         --notes ghichu.md  FNaF.apk:FNaF-Java-NekoYuki.apk  FNaF.jar:FNaF-Java-NekoYuki.jar
 
+Nếu nơi chạy lệnh không cho đẩy nhánh "upload" (lỗi 403), tải file lên trang Releases của kho bằng trình duyệt.
+
 Mỗi file viết dạng  <đường dẫn>[:<tên trên trang phát hành>]. Giữ tên trên trang phát hành cố định giữa
 các phiên bản để đường link "latest/download" trong README luôn trỏ đúng bản mới nhất.
 """

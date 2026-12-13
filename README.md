@@ -32,6 +32,17 @@ Phần nhận diện máy và chọn cấu hình nằm trong `shared/device/Neko
 Game bị sửa (xoá credits Neko Yuki, đổi dữ liệu hoặc tài nguyên) thì hiện phòng khoá "Just Neko Yuki" và không cho chơi.
 Mỗi tài nguyên của Neko Yuki mang dấu bản quyền. Chi tiết và cách gắn vào game: [shared/guard/README.md](shared/guard/README.md).
 
+## Sao lưu mã nguồn (bắt buộc sau mỗi bản build)
+
+Mã nguồn mọi game phải được sao lưu lên kho Dev riêng tư `neko-yuki-dev` sau **mỗi** bản build, để không bao giờ phải làm lại từ đầu:
+
+```bash
+python3 tools/backup_source.py --dev-repo ../neko-yuki-dev --game ddlc --version 3.0 <thư mục hoặc .zip mã nguồn>
+```
+
+Mỗi game nằm ở `source/<game>/` trên nhánh main, mỗi lần sao lưu là một commit (giữ đủ lịch sử, lấy lại được mọi phiên bản),
+kèm một dòng trong `source/INDEX.md`. Bỏ file sinh ra khi build; khoá ký APK chỉ lưu khi thêm `--include-keys`.
+
 ## Phát hành bản chơi lên GitHub
 
 File nặng không gửi qua chat: dùng `tools/publish_build.py` để đẩy APK / JAR lên trang Phát hành (Releases) của kho game.
@@ -203,6 +214,7 @@ bash tests/run_guard.sh         # khoá chống sửa + phòng khoá
 bash tests/run_download_ui.sh   # màn tải: thông báo, 0-100%, tốc độ, huỷ, lỗi (có ảnh chụp)
 bash tests/run_crypt.sh         # mã hoá tài nguyên: giải mã, ẩn tên, phát hiện sửa
 bash tests/run_publish.sh       # phát hành: cắt file lớn, ghép lại, kiểm SHA-256
+bash tests/run_backup.sh        # sao lưu mã nguồn: lịch sử từng bản, bỏ file build, không ghi đè thay đổi của tab khác
 python3 tools/check_apk.py x.apk   # APK có cài được mọi máy không
 ```
 

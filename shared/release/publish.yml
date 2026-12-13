@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: upload
+          ref: ${{ github.sha }}   # dung commit vua day, ke ca khi nhanh upload da bi day de
 
       - name: Ghep file va kiem tra SHA-256
         run: bash join_release.sh
