@@ -215,6 +215,7 @@ bash tests/run_download_ui.sh   # màn tải: thông báo, 0-100%, tốc độ, 
 bash tests/run_crypt.sh         # mã hoá tài nguyên: giải mã, ẩn tên, phát hiện sửa
 bash tests/run_publish.sh       # phát hành: cắt file lớn, ghép lại, kiểm SHA-256
 bash tests/run_backup.sh        # sao lưu mã nguồn: lịch sử từng bản, bỏ file build, không ghi đè thay đổi của tab khác
+bash tests/run_safearea.sh      # Android: vùng an toàn (lỗ camera A54 / Redmi 12), áp bản vá FNaF + DDLC
 python3 tools/check_apk.py x.apk   # APK có cài được mọi máy không
 ```
 

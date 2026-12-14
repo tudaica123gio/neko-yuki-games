@@ -25,6 +25,37 @@ Muốn kiểm tra chữ ký thì dùng `apksigner verify`.
 | testOnly / debuggable | không bật ở bản người chơi | testOnly không cài tay được; debuggable bị Play Protect cảnh báo |
 | Khoá ký | một khoá cố định cho mọi phiên bản | đổi khoá thì bản mới không cài đè lên bản cũ được |
 
+## Máy thử chính
+
+| Máy | Màn | Chip / RAM | Android | Cần kiểm |
+| --- | --- | --- | --- | --- |
+| **Samsung Galaxy A54 5G** (máy chính) | 6.4" 1080x2340, 19.5:9, 120 Hz, lỗ camera | Exynos 1380, Mali-G68 MP5 / 6–8 GB | 13 → 16 (One UI 8.5) | vùng an toàn, nút Quay lại kiểu Android 16, bản chất lượng cao nhất |
+| **Xiaomi Redmi 12** | 6.79" 1080x2460, 20.5:9, 90 Hz, lỗ camera | Helio G88, Mali-G52 MC2 / 2–8 GB, eMMC | 13 → 14–15 (HyperOS) | màn dài nhất, GPU yếu: giảm hiệu ứng nặng, nạp tài nguyên trước |
+
+Chi tiết: [`shared/device/models/test_devices.csv`](../device/models/test_devices.csv). Mỗi bản APK trước khi phát hành phải chạy thử trên **cả hai máy**.
+
+## Lỗ camera và vẽ tràn viền (Android 15–16)
+
+Game bật toàn màn hình và vẽ cả vào vùng tai thỏ. Từ Android 15 (targetSdk 35+), app bị vẽ tràn viền; với targetSdk 36 trên máy
+Android 16 thì không tắt được nữa. Khi xoay ngang, lỗ camera của A54 / Redmi 12 nằm ở mép trái hoặc phải, giữa chiều cao màn:
+đè lên nút menu DDLC, nút cửa / đèn FNaF.
+
+Sửa: dùng [`nekoyuki/android/NekoSafeArea.java`](nekoyuki/android/NekoSafeArea.java). Lớp này đọc lề của lỗ camera, cân hai bên,
+game vẽ và nhận chạm trong vùng còn lại, phần lề tô đen. Bản vá có sẵn (áp bằng `patch -p1` ở thư mục mã nguồn game):
+
+- FNaF: [`integration/fnaf_MidpView_safearea.diff`](integration/fnaf_MidpView_safearea.diff) + chép `NekoSafeArea.java` vào `android/java/nekoyuki/android/`
+- DDLC: [`integration/ddlc_Host_safearea.diff`](integration/ddlc_Host_safearea.diff), [`integration/ddlc_MainActivity_safearea.diff`](integration/ddlc_MainActivity_safearea.diff) + chép vào `android/src/nekoyuki/android/`
+
+Kiểm: `bash tests/run_safearea.sh <mã nguồn FNaF> <mã nguồn DDLC>` (áp bản vá + biên dịch với Android 16).
+Đã thử 2026-12-14: APK FNaF 4.7 có vùng an toàn build được, ký đúng khoá, `check_apk.py` báo cài được Android 5.0 → 16.
+
+## Nút Quay lại trên Android 16
+
+App đặt targetSdk 36 chạy trên Android 16: `onBackPressed` không còn được gọi và phím `KEYCODE_BACK` không còn được gửi,
+vuốt Quay lại có thể thoát thẳng game. FNaF đã xử lý đúng: manifest `android:enableOnBackInvokedCallback="false"` **và**
+đăng ký `OnBackInvokedCallback` (`BackCb.java`) để dự phòng. DDLC (v2.5 đặt targetSdk 35) chưa có `BackCb`:
+**trước khi nâng DDLC lên targetSdk 36 phải thêm cách xử lý như FNaF**, rồi thử vuốt Quay lại trên Galaxy A54.
+
 ## Phát hành
 
 - **Gửi APK thành file riêng**, không chỉ để trong file ZIP. Bấm vào APK nằm trong ZIP (xem trong trình quản lý file)

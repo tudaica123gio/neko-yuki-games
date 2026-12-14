@@ -6,7 +6,8 @@ runner,KEmulator,,,,,chon thu cong (chua co nguon ve mac dinh)
 runner,MicroEmulator,,,,,chon thu cong (chua co nguon ve mac dinh)
 android,"16:9 (720x1280, 1080x1920)",240,427,360,640,doc; choi ngang thi dao rong / cao
 android,"18:9 (720x1440, 1080x2160)",240,480,360,720,
-android,19.5:9 (1080x2340),240,520,360,780,
+android,19.5:9 (1080x2340),240,520,360,780,Galaxy A54 5G (may chinh cua Neko Yuki)
+android,20.5:9 (1080x2460),240,547,360,820,Redmi 12 (may phu cua Neko Yuki)
 android,20:9 (1080x2400),240,533,360,800,
 android,21:9 man ngoai may gap (1080x2520),240,560,360,840,
 android,man trong may gap ~5:4-4:3 (1768x2208),320,400,480,600,

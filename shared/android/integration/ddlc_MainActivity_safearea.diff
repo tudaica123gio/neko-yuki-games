@@ -1,0 +1,12 @@
+--- a/android/src/com/nekoyuki/ddlc/MainActivity.java
++++ b/android/src/com/nekoyuki/ddlc/MainActivity.java
+@@ -45,6 +45,9 @@
+         view.setFocusableInTouchMode(true);
+         view.getHolder().addCallback(this);
+         setContentView(view);
++        nekoyuki.android.NekoSafeArea.watch(getWindow().getDecorView(), new Runnable() {   // le lo camera doi khi xoay may
++            public void run() { if (Host.holder != null) Host.surface(Host.holder, Host.SW, Host.SH); }
++        });
+         immersive();
+     }
+ 

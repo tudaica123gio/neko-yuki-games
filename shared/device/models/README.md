@@ -11,6 +11,7 @@ j2me.fandom (Canvas KeyCodes), tài liệu libretro và GitHub của J2ME Loader
 | `models.csv` | 374 model, gồm Nokia S40 / S60 / Symbian, Sony Ericsson, Samsung, LG, Motorola, Siemens, BlackBerry, máy clone MTK, máy HMD đời mới |
 | `key_profiles.csv` | 12 bộ mã phím mềm: N, SE, SS, LG, LG2, M1, M2, M3, S, S2, BB, T |
 | `gfx_tiers.csv` | 5 mức đồ hoạ (0 Tối giản đến 4 Rất cao), kèm heap điển hình và FPS gợi ý |
+| `test_devices.csv` | máy thử của Neko Yuki: Galaxy A54 5G (máy chính), Redmi 12. Chip, RAM, màn, tần số quét, lỗ camera, Android, mức chất lượng APK nên dùng |
 | `emulators.csv` | độ phân giải mặc định của J2ME Loader và các giả lập, cùng màn ảo gợi ý cho từng tỉ lệ màn Android |
 
 ## Các cột của models.csv

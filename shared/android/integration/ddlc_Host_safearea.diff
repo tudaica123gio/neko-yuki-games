@@ -1,0 +1,39 @@
+--- a/android/src/javax/microedition/lcdui/Host.java
++++ b/android/src/javax/microedition/lcdui/Host.java
+@@ -22,6 +22,7 @@
+ public final class Host {
+     public static volatile int LW = 1280, LH = 720;           // logical canvas (what the game sees)
+     public static volatile int SW = 1280, SH = 720;           // real surface pixels
++    public static volatile int OX, OY, AW = 1280, AH = 720;   // safe area inside the surface (camera hole / notch kept clear)
+     public static Activity activity;
+     public static SurfaceHolder holder;
+     public static volatile boolean dirty, surfaceOk;
+@@ -39,7 +40,9 @@
+         int lw, lh;
+         synchronized (lock) {
+             holder = h; SW = w; SH = hh;
+-            lh = Math.min(720, hh); lw = Math.round(lh * (float) w / hh);
++            android.graphics.Rect s = nekoyuki.android.NekoSafeArea.forGame(activity == null ? null : activity.getWindow().getDecorView());
++            OX = s.left; OY = s.top; AW = Math.max(1, w - s.left - s.right); AH = Math.max(1, hh - s.top - s.bottom);
++            lh = Math.min(720, AH); lw = Math.round(lh * (float) AW / AH);
+             if (fb == null || fb.getWidth() != lw || fb.getHeight() != lh) {
+                 LW = lw; LH = lh;
+                 fb = Bitmap.createBitmap(lw, lh, Bitmap.Config.ARGB_8888);
+@@ -65,7 +68,7 @@
+                 sc = Build.VERSION.SDK_INT >= 26 ? holder.lockHardwareCanvas() : holder.lockCanvas();
+                 if (sc == null) return;
+                 src.set(0, 0, fb.getWidth(), fb.getHeight());
+-                dst.set(0, 0, SW, SH);
++                dst.set(OX, OY, OX + AW, OY + AH);
+                 sc.drawColor(0xFF000000);
+                 sc.drawBitmap(fb, src, dst, scalePaint);
+             } catch (Throwable t) {
+@@ -118,7 +121,7 @@
+     public static void pointer(float x, float y, int kind) {
+         Canvas c = shown;
+         if (c == null) return;
+-        int lx = Math.round(x * LW / (float) Math.max(1, SW)), ly = Math.round(y * LH / (float) Math.max(1, SH));
++        int lx = Math.round((x - OX) * LW / (float) Math.max(1, AW)), ly = Math.round((y - OY) * LH / (float) Math.max(1, AH));
+         try { c.hostPointer(lx, ly, kind); } catch (Throwable t) { t.printStackTrace(); }
+     }
+     public static void key(int code, int kind) {

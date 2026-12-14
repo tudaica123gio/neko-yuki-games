@@ -1,0 +1,73 @@
+--- a/android/java/javax/microedition/lcdui/MidpView.java
++++ b/android/java/javax/microedition/lcdui/MidpView.java
+@@ -14,6 +14,7 @@
+     public volatile boolean visible = true;
+     float scale = 1f;
+     int lw, lh;
++    int ox, oy;                    // le an toan (lo camera / tai tho), xem nekoyuki.android.NekoSafeArea
+     final Graphics gfx = new Graphics();
+     int touchId = -1;
+ 
+@@ -25,6 +26,11 @@
+         setFocusableInTouchMode(true);
+         setKeepScreenOn(true);
+         setBackgroundColor(0xFF000000);
++        nekoyuki.android.NekoSafeArea.watch(this, new Runnable() {
++            public void run() {
++                relayout(getWidth(), getHeight());
++            }
++        });
+     }
+ 
+     /** Chọn độ phân giải logic cho màn thật pw x ph. */
+@@ -37,10 +43,23 @@
+ 
+     protected void onSizeChanged(int pw, int ph, int ow, int oh) {
+         super.onSizeChanged(pw, ph, ow, oh);
++        relayout(pw, ph);
++    }
++
++    /** Bo cuc theo vung an toan: chua le cho lo camera / tai tho, game ve trong phan con lai. */
++    void relayout(int pw, int ph) {
+         if (pw <= 0 || ph <= 0) return;
+-        lh = logicalH(ph);
+-        scale = ph / (float) lh;
+-        lw = (int) (pw / scale);
++        android.graphics.Rect s = nekoyuki.android.NekoSafeArea.forGame(this);
++        int aw = Math.max(1, pw - s.left - s.right), ah = Math.max(1, ph - s.top - s.bottom);
++        int nlh = logicalH(ah);
++        float nsc = ah / (float) nlh;
++        int nlw = (int) (aw / nsc);
++        if (nlw == lw && nlh == lh && s.left == ox && s.top == oy) return;   // khong doi gi
++        ox = s.left;
++        oy = s.top;
++        lh = nlh;
++        scale = nsc;
++        lw = nlw;
+         canvas.w = lw;
+         canvas.h = lh;
+         try {
+@@ -53,7 +72,9 @@
+     protected void onDraw(android.graphics.Canvas ac) {
+         if (lw <= 0) return;
+         int sc = ac.save();
++        ac.translate(ox, oy);
+         if (scale != 1f) ac.scale(scale, scale);
++        ac.clipRect(0, 0, lw, lh);
+         gfx.reset(ac, lw, lh);
+         canvas.doPaint(gfx);
+         gfx.end();
+@@ -108,11 +129,11 @@
+     }
+ 
+     int lx(float x) {
+-        return (int) (x / scale);
++        return (int) ((x - ox) / scale);
+     }
+ 
+     int ly(float y) {
+-        return (int) (y / scale);
++        return (int) ((y - oy) / scale);
+     }
+ 
+     /** Phím Android -> mã phím MIDP (kiểu Nokia: -1..-7 điều hướng / phím mềm, ASCII cho số / chữ). */
