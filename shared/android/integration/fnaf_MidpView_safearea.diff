@@ -1,14 +1,16 @@
 --- a/android/java/javax/microedition/lcdui/MidpView.java
 +++ b/android/java/javax/microedition/lcdui/MidpView.java
-@@ -14,6 +14,7 @@
+@@ -14,6 +14,9 @@
      public volatile boolean visible = true;
      float scale = 1f;
      int lw, lh;
 +    int ox, oy;                    // le an toan (lo camera / tai tho), xem nekoyuki.android.NekoSafeArea
++    final android.graphics.Picture khung = new android.graphics.Picture();     // khung hinh ghi lai de lap le (khong de vien den)
++    final android.graphics.Rect vung = new android.graphics.Rect();
      final Graphics gfx = new Graphics();
      int touchId = -1;
  
-@@ -25,6 +26,11 @@
+@@ -25,6 +28,11 @@
          setFocusableInTouchMode(true);
          setKeepScreenOn(true);
          setBackgroundColor(0xFF000000);
@@ -20,7 +22,7 @@
      }
  
      /** Chọn độ phân giải logic cho màn thật pw x ph. */
-@@ -37,10 +43,23 @@
+@@ -37,10 +45,23 @@
  
      protected void onSizeChanged(int pw, int ph, int ow, int oh) {
          super.onSizeChanged(pw, ph, ow, oh);
@@ -47,17 +49,27 @@
          canvas.w = lw;
          canvas.h = lh;
          try {
-@@ -53,7 +72,9 @@
+@@ -53,10 +74,17 @@
      protected void onDraw(android.graphics.Canvas ac) {
          if (lw <= 0) return;
          int sc = ac.save();
-+        ac.translate(ox, oy);
-         if (scale != 1f) ac.scale(scale, scale);
-+        ac.clipRect(0, 0, lw, lh);
-         gfx.reset(ac, lw, lh);
+-        if (scale != 1f) ac.scale(scale, scale);
+-        gfx.reset(ac, lw, lh);
++        boolean le = ox > 0 || oy > 0;                         // chi co le tu Android 9: ghi khung hinh roi ve kem phan lap le
++        android.graphics.Canvas to = le ? khung.beginRecording(lw, lh) : ac;
++        if (!le && scale != 1f) ac.scale(scale, scale);
++        gfx.reset(to, lw, lh);
          canvas.doPaint(gfx);
          gfx.end();
-@@ -108,11 +129,11 @@
++        if (le) {
++            khung.endRecording();
++            vung.set(ox, oy, ox + Math.round(lw * scale), oy + Math.round(lh * scale));
++            nekoyuki.android.NekoSafeArea.drawFrame(ac, khung, lw, lh, vung, getWidth(), getHeight());
++        }
+         ac.restoreToCount(sc);
+     }
+ 
+@@ -108,11 +136,11 @@
      }
  
      int lx(float x) {

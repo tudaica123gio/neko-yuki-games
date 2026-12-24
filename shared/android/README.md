@@ -40,14 +40,20 @@ Game bật toàn màn hình và vẽ cả vào vùng tai thỏ. Từ Android 15 
 Android 16 thì không tắt được nữa. Khi xoay ngang, lỗ camera của A54 / Redmi 12 nằm ở mép trái hoặc phải, giữa chiều cao màn:
 đè lên nút menu DDLC, nút cửa / đèn FNaF.
 
-Sửa: dùng [`nekoyuki/android/NekoSafeArea.java`](nekoyuki/android/NekoSafeArea.java). Lớp này đọc lề của lỗ camera, cân hai bên,
-game vẽ và nhận chạm trong vùng còn lại, phần lề tô đen. Bản vá có sẵn (áp bằng `patch -p1` ở thư mục mã nguồn game):
+**Quy tắc: nền phủ kín màn, chỉ nút và chữ lùi vào vùng an toàn. Không để viền đen quanh game.**
+
+- Game vẽ riêng được nền: vẽ nền ra cả màn, chỉ dời nút và chữ vào trong lề.
+- Game chạy trong WebView: không gọi `setPadding` theo lề. Báo lề cho trang web, trang tự lùi nút vào.
+- Nền và nút nằm chung một khung hình (FNaF, DDLC): dùng `NekoSafeArea.drawFrame`, phần lề được lấp bằng mép hình.
+
+Lớp dùng chung: [`nekoyuki/android/NekoSafeArea.java`](nekoyuki/android/NekoSafeArea.java) (đọc lề của lỗ camera, cân hai bên). Bản vá có sẵn (áp bằng `patch -p1` ở thư mục mã nguồn game):
 
 - FNaF: [`integration/fnaf_MidpView_safearea.diff`](integration/fnaf_MidpView_safearea.diff) + chép `NekoSafeArea.java` vào `android/java/nekoyuki/android/`
 - DDLC: [`integration/ddlc_Host_safearea.diff`](integration/ddlc_Host_safearea.diff), [`integration/ddlc_MainActivity_safearea.diff`](integration/ddlc_MainActivity_safearea.diff) + chép vào `android/src/nekoyuki/android/`
 
 Kiểm: `bash tests/run_safearea.sh <mã nguồn FNaF> <mã nguồn DDLC>` (áp bản vá + biên dịch với Android 16).
-Đã thử 2026-12-14: APK FNaF 4.7 có vùng an toàn build được, ký đúng khoá, `check_apk.py` báo cài được Android 5.0 → 16.
+Cập nhật 2026-12-24: bản vá không còn tô đen phần lề. Đã biên dịch và vẽ thử trên máy tính, chưa chạy trên máy thật.
+Đã thử 2026-12-14 (bản vá cũ): APK FNaF 4.7 có vùng an toàn build được, ký đúng khoá, `check_apk.py` báo cài được Android 5.0 → 16.
 
 ## Nút Quay lại trên Android 16
 

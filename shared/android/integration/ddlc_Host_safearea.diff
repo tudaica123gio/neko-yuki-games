@@ -19,16 +19,19 @@
              if (fb == null || fb.getWidth() != lw || fb.getHeight() != lh) {
                  LW = lw; LH = lh;
                  fb = Bitmap.createBitmap(lw, lh, Bitmap.Config.ARGB_8888);
-@@ -65,7 +68,7 @@
+@@ -65,9 +68,8 @@
                  sc = Build.VERSION.SDK_INT >= 26 ? holder.lockHardwareCanvas() : holder.lockCanvas();
                  if (sc == null) return;
                  src.set(0, 0, fb.getWidth(), fb.getHeight());
 -                dst.set(0, 0, SW, SH);
+-                sc.drawColor(0xFF000000);
+-                sc.drawBitmap(fb, src, dst, scalePaint);
 +                dst.set(OX, OY, OX + AW, OY + AH);
-                 sc.drawColor(0xFF000000);
-                 sc.drawBitmap(fb, src, dst, scalePaint);
++                nekoyuki.android.NekoSafeArea.drawFrame(sc, fb, dst, SW, SH, scalePaint);     // le duoc lap bang mep hinh, khong den
              } catch (Throwable t) {
-@@ -118,7 +121,7 @@
+                 t.printStackTrace();
+             } finally {
+@@ -118,7 +120,7 @@
      public static void pointer(float x, float y, int kind) {
          Canvas c = shown;
          if (c == null) return;
